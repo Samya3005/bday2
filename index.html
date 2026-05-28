@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Love!</title>
+    <style>
+        /* --- PROFESSIONAL RESET & THEME --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #0b0510;
+            color: #fff;
+            overflow-x: hidden;
+            background: radial-gradient(circle at center, #1a0b2e 0%, #05020a 100%);
+        }
+
+        /* --- BACKGROUND ANIMATION --- */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- STICKY NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(11, 5, 16, 0.7);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 105, 180, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff69b4, #da70d6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #ddd;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #ff69b4;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: #ff69b4;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* --- SECTION MANAGEMENT --- */
+        section {
+            min-height: 100vh;
+            padding: 100px 10% 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- HOME SECTION & COUNTDOWN --- */
+        .hero-content {
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            animation: pulse 3s infinite alternate;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #da70d6;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .countdown-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .countdown-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 105, 180, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 100px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .countdown-box span {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ff69b4;
+            text-shadow: 0 0 10px rgba(255,105,180,0.5);
+        }
+
+        .countdown-box label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #aaa;
+        }
+
+        /* --- OUR STORY (GALLERY / TIMELINE) --- */
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: #ff69b4;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: 0.4s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #ff69b4;
+            box-shadow: 0 15px 30px rgba(255, 105, 180, 0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: #ff69b4;
+        }
+
+        /* --- INTERACTIVE MESSAGE SECTION --- */
+        .message-box {
+            max-width: 700px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 50px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .message-box p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #ddd;
+            margin-bottom: 30px;
+        }
+
+        .btn-interact {
+            background: linear-gradient(45deg, #ff69b4, #da70d6);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(255,105,180,0.4);
+        }
+
+        .btn-interact:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(255,105,180,0.6);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px rgba(255,255,255,0.2), 0 0 20px rgba(255,105,180,0.2); }
+            100% { text-shadow: 0 0 20px rgba(255,255,255,0.4), 0 0 40px rgba(255,105,180,0.6); }
+        }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 768px) {
+            nav { padding: 20px; }
+            .nav-links { display: none; } /* Simplified for mobile preview */
+            .hero-content h1 { font-size: 2.5rem; }
+            .countdown-container { gap: 10px; }
+            .countdown-box { min-width: 70px; padding: 10px; }
+            .countdown-box span { font-size: 1.5rem; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="canvas-container">
+        <canvas id="particleCanvas"></canvas>
+    </div>
+
+    <nav>
+        <div class="logo">FOR YOU.</div>
+        <ul class="nav-links">
+            <li><a href="#home" class="active">Home</a></li>
+            <li><a href="#story">Our Story</a></li>
+            <li><a href="#message">My Letter</a></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="visible">
+        <div class="hero-content">
+            <p class="subtitle">Counting down to May 30th...</p>
+            <h1>The Countdown to Perfection</h1>
+            <div class="countdown-container">
+                <div class="countdown-box">
+                    <span id="days">00</span>
+                    <label>Days</label>
+                </div>
+                <div class="countdown-box">
+                    <span id="hours">00</span>
+                    <label>Hours</label>
+                </div>
+                <div class="countdown-box">
+                    <span id="minutes">00</span>
+                    <label>Mins</label>
+                </div>
+                <div class="countdown-box">
+                    <span id="seconds">00</span>
+                    <label>Secs</label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="story">
+        <h2 class="section-title">Favorite Chapters</h2>
+        <div class="grid-container">
+            <div class="card">
+                <h3>The Day We Met <span>✨</span></h3>
+                <p>Add a little memory here. Click to update or add your personalized stories later.</p>
+            </div>
+            <div class="card">
+                <h3>Our Best Adventure <span>✈️</span></h3>
+                <p>The late night talks, the laughs, and everything that makes us completely 'us'.</p>
+            </div>
+            <div class="card">
+                <h3>Why I Love You <span>❤️</span></h3>
+                <p>A space dedicated to the million small details that make you incredibly special to me.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="message">
+        <h2 class="section-title">A Message To You</h2>
+        <div class="message-box">
+            <p id="dynamicText">Every single day with you is a gift, but May 30th is the most special day of all because it's the day the world received you. Click below for a birthday promise.</p>
+            <button class="btn-interact" onclick="changeMessage()">Click For A Surprise</button>
+        </div>
+    </section>
+
+    <script>
+        /* --- 1. COUNTDOWN SCRIPT (TARGETING MAY 30) --- */
+        function updateCountdown() {
+            const currentYear = new Date().getFullYear();
+            let birthdayDate = new Date(`May 30, ${currentYear} 00:00:00`).getTime();
+            const now = new Date().getTime();
+            let diff = birthdayDate - now;
+
+            // If the birthday has passed this year, countdown to next year
+            if (diff < 0) {
+                birthdayDate = new Date(`May 30, ${currentYear + 1} 00:00:00`).getTime();
+                diff = birthdayDate - now;
+            }
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = d < 10 ? '0' + d : d;
+            document.getElementById('hours').innerText = h < 10 ? '0' + h : h;
+            document.getElementById('minutes').innerText = m < 10 ? '0' + m : m;
+            document.getElementById('seconds').innerText = s < 10 ? '0' + s : s;
+
+            if(diff <= 0) {
+                document.querySelector('.subtitle').innerText = "Happy Birthday, Beautiful!";
+                document.querySelector('h1').innerText = "Your Special Day is Finally Here!";
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        /* --- 2. SMOOTH INTERACTIVE SCROLL ANIMATION --- */
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - sectionHeight / 3)) {
+                    current = section.getAttribute('id');
+                    section.classList.add('visible');
+                }
+            });
+
+            navLinks.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href').slice(1) === current) {
+                    a.classList.add('active');
+                }
+            });
+        });
+
+        /* --- 3. INTERACTIVE CORNER/BUTTON SURPRISE --- */
+        function changeMessage() {
+            const textElement = document.getElementById('dynamicText');
+            textElement.style.opacity = 0;
+            setTimeout(() => {
+                textElement.innerHTML = "<strong>My Promise to You:</strong> To stand by you, make you laugh when you're stressed, and love you a little bit more every single day. Happy early birthday, beautiful! 💖";
+                textElement.style.opacity = 1;
+                textElement.style.transition = "all 0.5s ease";
+            }, 500);
+        }
+
+        /* --- 4. HIGH-END FLOATING BACKGROUND (HTML5 CANVAS) --- */
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height + canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedY = Math.random() * 1 + 0.5;
+                this.alpha = Math.random() * 0.5 + 0.2;
+                this.color = Math.random() > 0.5 ? '#ff69b4' : '#da70d6';
+            }
+            update() {
+                this.y -= this.speedY;
+                if (this.y < 0) {
+                    this.y = canvas.height + 10;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            for (let i = 0; i < 75; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.shadowBlur = 0; // reset shadow for performance
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+    </script>
+</body>
+</html>
